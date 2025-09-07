@@ -28,7 +28,34 @@ RUN apt-get update && apt-get install -y \
     lsb-release \
     zsh \
     sudo \
+    build-essential \
+    nodejs \
+    npm \
     && rm -rf /var/lib/apt/lists/*
+
+# Python 3.12 설치 (deadsnakes PPA 사용)
+RUN apt-get update && apt-get install -y \
+    software-properties-common \
+    && add-apt-repository ppa:deadsnakes/ppa \
+    && apt-get update \
+    && apt-get install -y \
+    python3.12 \
+    python3.12-venv \
+    python3.12-dev \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python 3.12를 기본 python3로 설정
+RUN update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.12 1
+
+# uv 설치 (Python 패키지 매니저) - root로 설치 후 ubuntu 사용자에게 권한 부여
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    cp /root/.local/bin/uv /usr/local/bin/ && \
+    cp /root/.local/bin/uvx /usr/local/bin/ && \
+    chmod +x /usr/local/bin/uv /usr/local/bin/uvx
+
+# uv를 PATH에 추가
+ENV PATH="/home/ubuntu/.local/bin:$PATH"
 
 # 한국어 로케일 설정
 RUN apt-get update && apt-get install -y locales && \
@@ -65,7 +92,8 @@ RUN sudo -u ubuntu bash -c 'echo "ZSH_THEME=\"powerlevel10k/powerlevel10k\"" >> 
     sudo -u ubuntu bash -c 'echo "POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(time dir vcs)" >> /home/ubuntu/.zshrc' && \
     sudo -u ubuntu bash -c 'echo "POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status)" >> /home/ubuntu/.zshrc' && \
     sudo -u ubuntu bash -c 'echo "POWERLEVEL9K_TIME_FOREGROUND=\"black\"" >> /home/ubuntu/.zshrc' && \
-    sudo -u ubuntu bash -c 'echo "plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-completions zsh-history-substring-search)" >> /home/ubuntu/.zshrc'
+    sudo -u ubuntu bash -c 'echo "plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-completions zsh-history-substring-search)" >> /home/ubuntu/.zshrc' && \
+    sudo -u ubuntu bash -c 'echo "export PATH=\"\$HOME/.local/bin:\$PATH\"" >> /home/ubuntu/.zshrc'
 
 # 기본 셸을 zsh로 변경
 RUN usermod -s /bin/zsh ubuntu
