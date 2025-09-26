@@ -5,3 +5,9 @@
 ```
 bash push.sh <version>
 ```
+
+
+# versions
+
+### 1.1
+- install homebrew

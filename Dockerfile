@@ -98,6 +98,11 @@ RUN sudo -u ubuntu bash -c 'echo "ZSH_THEME=\"powerlevel10k/powerlevel10k\"" >> 
 # 기본 셸을 zsh로 변경
 RUN usermod -s /bin/zsh ubuntu
 
+# install homebrew (using bash instead of sh)
+RUN sudo -u ubuntu bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# add homebrew to path (using hardcoded path since brew command is not available yet)
+RUN sudo -u ubuntu bash -c 'echo "eval \"\$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)\"" >> /home/ubuntu/.zshrc'
 
 # 사용자 전환
 USER ubuntu
